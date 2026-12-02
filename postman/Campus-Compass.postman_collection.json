@@ -1,0 +1,202 @@
+{
+  "info": {
+    "name": "Campus Compass API Tests",
+    "description": "Import into Postman. Set baseUrl and token variables. Login to obtain a JWT, then paste it into token.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000/api"
+    },
+    {
+      "key": "token",
+      "value": "PASTE_JWT_HERE"
+    },
+    {
+      "key": "itemId",
+      "value": "PASTE_ITEM_ID_HERE"
+    },
+    {
+      "key": "claimId",
+      "value": "PASTE_CLAIM_ID_HERE"
+    }
+  ],
+  "item": [
+    {
+      "name": "1 - Health check",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/health"
+      }
+    },
+    {
+      "name": "2 - Register student (use a new email)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"name\":\"Postman Student\",\"email\":\"postman.student@example.com\",\"password\":\"PostmanPass123!\"}"
+        },
+        "url": "{{baseUrl}}/auth/register"
+      }
+    },
+    {
+      "name": "3 - Login",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"email\":\"demo.student@campus.edu\",\"password\":\"DemoStudent123!\"}"
+        },
+        "url": "{{baseUrl}}/auth/login"
+      }
+    },
+    {
+      "name": "4 - Get all items",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/items"
+      }
+    },
+    {
+      "name": "5 - Search and filter items",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/items?q=calculator&type=found&sort=newest"
+      }
+    },
+    {
+      "name": "6 - Get one item",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/items/{{itemId}}"
+      }
+    },
+    {
+      "name": "7 - Create item (authorized)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"title\":\"Postman test notebook\",\"category\":\"Books\",\"description\":\"Blue notebook used for API testing\",\"location\":\"Central Library\",\"date\":\"2026-11-15\",\"type\":\"lost\"}"
+        },
+        "url": "{{baseUrl}}/items"
+      }
+    },
+    {
+      "name": "8 - Update item (authorized owner)",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"description\":\"Updated description for API test\"}"
+        },
+        "url": "{{baseUrl}}/items/{{itemId}}"
+      }
+    },
+    {
+      "name": "9 - Submit claim (authorized; use a found item)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"message\":\"I can identify a scratch mark on the side of this item.\"}"
+        },
+        "url": "{{baseUrl}}/claims/{{itemId}}"
+      }
+    },
+    {
+      "name": "10 - Get my claims (authorized)",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": "{{baseUrl}}/claims/mine"
+      }
+    },
+    {
+      "name": "11 - Unauthorized private route (expected 401)",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/items/mine"
+      }
+    },
+    {
+      "name": "12 - Invalid item input (expected 400)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"title\":\"\"}"
+        },
+        "url": "{{baseUrl}}/items"
+      }
+    },
+    {
+      "name": "13 - Admin statistics (admin token required)",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": "{{baseUrl}}/admin/stats"
+      }
+    }
+  ]
+}
